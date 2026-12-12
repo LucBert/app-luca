@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>App di Luca</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="App Luca">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+:root {
+  --bg: #ffffff; --ink: #111318; --muted: #5f6570; --line: #d9dce2; --fill: #f1f2f5;
+  --btn: #111318; --btn-ink: #ffffff;
+  --c0: #3b82f6; --c1: #e0a800; --c2: #06b6d4; --c3: #7c5ce0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1115; --ink: #f2f3f5; --muted: #a3a9b4; --line: #2c3038; --fill: #1c1f26;
+    --btn: #f2f3f5; --btn-ink: #0f1115;
+    --c0: #60a5fa; --c1: #f5c542; --c2: #22d3ee; --c3: #c9b6ff;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 16px);
+}
+main { max-width: 520px; margin: 0 auto; }
+h1 { font-size: 28px; margin: 4px 0 18px; }
+h2 { font-size: 19px; margin: 26px 0 10px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tile {
+  display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 96px; padding: 14px;
+  border: 1px solid var(--line); border-top: 5px solid var(--accent); border-radius: 14px;
+  text-decoration: none; color: var(--ink);
+}
+.tile b { font-size: 20px; }
+.tile span, label.lbl, .hint { color: var(--muted); font-size: 13px; }
+.form { display: flex; flex-direction: column; gap: 14px; }
+label.lbl { display: block; margin-bottom: 6px; }
+input[type=text], input[type=date], select {
+  width: 100%; min-height: 48px; padding: 10px 12px; font: inherit; font-size: 17px;
+  color: var(--ink); background: var(--fill); border: 1px solid var(--line); border-radius: 12px;
+  -webkit-appearance: none; appearance: none;
+}
+select {
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat;
+  padding-right: 34px;
+}
+.chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.chip {
+  min-height: 48px; padding: 10px 12px; border-radius: 12px; font: inherit; font-size: 16px; cursor: pointer;
+  border: 1px solid var(--line); background: transparent; color: var(--ink);
+}
+.chip[aria-pressed=true] { border: 2px solid var(--ink); background: var(--fill); font-weight: 700; }
+.toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 17px; cursor: pointer; }
+.switch { position: relative; width: 50px; height: 30px; border-radius: 15px; background: var(--line); transition: background .15s; flex: none; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: left .15s; }
+.toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.toggle input:checked + .switch { background: var(--c0); }
+.toggle input:checked + .switch::after { left: 23px; }
+.big {
+  width: 100%; min-height: 52px; border-radius: 14px; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer;
+  border: 1px solid var(--btn); background: var(--btn); color: var(--btn-ink);
+}
+.big:disabled { opacity: .45; cursor: default; }
+.big.quiet { background: transparent; color: var(--ink); border-color: var(--line); }
+.out { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.out[hidden] { display: none; }
+.msg { font-size: 16px; line-height: 1.4; -webkit-user-select: all; user-select: all; overflow-wrap: anywhere; }
+footer { color: var(--muted); font-size: 13px; margin-top: 22px; }
+</style>
+</head>
+<body>
+<main>
+<h1>App di Luca</h1>
+
+<h2>Dashboard</h2>
+<div class="tiles">
+  <a class="tile" style="--accent: var(--c0)" href="https://cursor.com/canvas/store-a4bd138c-1378-458d-a254-4b56fb3c5892/c3bf163b-ccbc-4188-9e07-edee9d124b98" target="_blank" rel="noopener noreferrer"><b>Economics</b><span>Entrate e uscite personali</span></a>
+  <a class="tile" style="--accent: var(--c1)" href="https://cursor.com/canvas/store-a4bd138c-1378-458d-a254-4b56fb3c5892/1f62addc-6322-499c-8db2-6c29f5d02a97" target="_blank" rel="noopener noreferrer"><b>Casa</b><span>Spese di casa</span></a>
+  <a class="tile" style="--accent: var(--c2)" href="https://cursor.com/canvas/store-a4bd138c-1378-458d-a254-4b56fb3c5892/63ec6093-1616-4028-b54a-ac0ee540c724" target="_blank" rel="noopener noreferrer"><b>Efficiency</b><span>Team, incarichi e consumi</span></a>
+  <a class="tile" style="--accent: var(--c3)" href="https://cursor.com/canvas/store-a4bd138c-1378-458d-a254-4b56fb3c5892/ec9d2e86-9af4-4457-a76d-c06439b2d0f6" target="_blank" rel="noopener noreferrer"><b>Impegni</b><span>Impegni e scadenze</span></a>
+</div>
+
+<h2>Nuova spesa</h2>
+<div class="form">
+  <div>
+    <label class="lbl" for="importo">Importo (€)</label>
+    <input id="importo" type="text" inputmode="decimal" placeholder="es. 12,50" autocomplete="off">
+  </div>
+  <div>
+    <span class="lbl" style="display:block">Mezzo di pagamento</span>
+    <div class="chips" id="mezzi">
+      <button type="button" class="chip" data-v="Bancomat" aria-pressed="true">Bancomat</button>
+      <button type="button" class="chip" data-v="Contanti" aria-pressed="false">Contanti</button>
+      <button type="button" class="chip" data-v="Prepagata BCC" aria-pressed="false">Prepagata BCC</button>
+      <button type="button" class="chip" data-v="PayPal" aria-pressed="false">PayPal</button>
+    </div>
+  </div>
+  <div>
+    <label class="lbl" for="causale">Causale</label>
+    <input id="causale" type="text" placeholder="es. spesa Conad" autocomplete="off">
+  </div>
+  <div>
+    <label class="lbl" for="categoria">Categoria</label>
+    <select id="categoria">
+      <option>Spesa alimentare</option><option>Casa</option><option>Auto</option><option>Abbonamenti</option><option>Salute</option><option>Svago</option><option>Altro</option>
+    </select>
+  </div>
+  <div>
+    <label class="lbl" for="data">Data</label>
+    <input id="data" type="date">
+  </div>
+  <label class="toggle"><input id="urgente" type="checkbox"><span class="switch"></span><span>Urgente</span></label>
+  <button type="button" class="big" id="prepara" disabled>Prepara messaggio</button>
+  <div class="out" id="out" hidden>
+    <div class="msg" id="msg"></div>
+    <button type="button" class="big quiet" id="copia">Copia messaggio</button>
+    <span class="hint" id="hint">Incollalo nella chat di Zamasu.</span>
+  </div>
+</div>
+<footer>Prima versione · 12/12/2026</footer>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var importo = $("importo"), causale = $("causale"), categoria = $("categoria"), data = $("data"), urgente = $("urgente");
+  var prepara = $("prepara"), out = $("out"), msg = $("msg"), copia = $("copia"), hint = $("hint");
+  var mezzo = "Bancomat";
+  var HINT_OK = "Incollalo nella chat di Zamasu.";
+  var HINT_NO = "Copia non riuscita: tieni premuto sul testo e copialo, poi incollalo nella chat di Zamasu.";
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function oggiIso() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function isoToIt(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? m[3] + "/" + m[2] + "/" + m[1] : ""; }
+  function parseImporto(s) {
+    var t = String(s).replace(/\s|€/g, "").replace(",", ".");
+    if (!/^\d+(\.\d{0,2})?$/.test(t)) return null;
+    var v = Number(t);
+    return v > 0 ? v : null;
+  }
+  function fmtImporto(v) { return v.toFixed(2).replace(".", ","); }
+
+  data.value = oggiIso();
+
+  function stato() {
+    var amt = parseImporto(importo.value);
+    var caus = causale.value.trim().replace(/\s+/g, " ");
+    var dataIt = isoToIt(data.value);
+    var valido = amt !== null && caus.length > 0 && dataIt.length > 0;
+    var testo = amt === null ? "" :
+      "Spesa da app: " + fmtImporto(amt) + " €, " + mezzo + ", causale " + caus + ", categoria " + categoria.value +
+      ", data " + dataIt + ", uscita EFFETTIVA" + (urgente.checked ? ", URGENTE" : "");
+    return { valido: valido, testo: testo };
+  }
+  function reset() {
+    prepara.disabled = !stato().valido;
+    out.hidden = true;
+    copia.textContent = "Copia messaggio";
+    hint.textContent = HINT_OK;
+  }
+  [importo, causale, categoria, data, urgente].forEach(function (el) { el.addEventListener("input", reset); el.addEventListener("change", reset); });
+  Array.prototype.forEach.call(document.querySelectorAll("#mezzi .chip"), function (b) {
+    b.addEventListener("click", function () {
+      mezzo = b.getAttribute("data-v");
+      Array.prototype.forEach.call(document.querySelectorAll("#mezzi .chip"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      reset();
+    });
+  });
+  prepara.addEventListener("click", function () {
+    var s = stato();
+    if (!s.valido) return;
+    msg.textContent = s.testo;
+    out.hidden = false;
+    copia.textContent = "Copia messaggio";
+    hint.textContent = HINT_OK;
+  });
+  function fallbackCopy(t) {
+    var ta = document.createElement("textarea");
+    ta.value = t; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    var ok = false;
+    try { ta.select(); ta.setSelectionRange(0, t.length); ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  copia.addEventListener("click", function () {
+    var t = msg.textContent;
+    var done = function () { copia.textContent = "Copiato"; hint.textContent = HINT_OK; };
+    var fail = function () { if (fallbackCopy(t)) done(); else { copia.textContent = "Copia messaggio"; hint.textContent = HINT_NO; } };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fail);
+      else fail();
+    } catch (e) { fail(); }
+  });
+  reset();
+
+  if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>
